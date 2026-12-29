@@ -46,20 +46,36 @@ const PEAK_DAY_SLOTS: TimeSlot[] = WEEKDAY_SLOTS.map((s) => ({
 }));
 
 /**
- * Liste des jours fériés au Maroc.
- * Format : 'YYYY-MM-DD'.
+ * Jours fériés marocains à DATE FIXE (format 'MM-DD').
+ * Valables tous les ans : rien à mettre à jour.
  */
-const MOROCCAN_HOLIDAYS: string[] = [
-  // 2026
-  '2026-01-01', // Jour de l'an
-  '2026-01-11', // Manifeste de l'indépendance
-  '2026-05-01', // Fête du travail
-  '2026-07-30', // Fête du Trône
-  '2026-08-14', // Journée Oued Ed-Dahab
-  '2026-08-20', // Révolution du Roi et du Peuple
-  '2026-08-21', // Fête de la Jeunesse
-  '2026-11-06', // Marche Verte
-  '2026-11-18', // Fête de l'Indépendance
+const FIXED_HOLIDAYS: string[] = [
+  '01-01', // Jour de l'an
+  '01-11', // Manifeste de l'indépendance
+  '01-14', // Nouvel An amazigh
+  '05-01', // Fête du travail
+  '07-30', // Fête du Trône
+  '08-14', // Journée Oued Ed-Dahab
+  '08-20', // Révolution du Roi et du Peuple
+  '08-21', // Fête de la Jeunesse
+  '10-31', // Fête de l'Unité (Aïd Al Wahda)
+  '11-06', // Marche Verte
+  '11-18', // Fête de l'Indépendance
+];
+
+/**
+ * Fêtes religieuses (format 'YYYY-MM-DD'), à compléter CHAQUE ANNÉE.
+ * Dates 2027 PRÉVISIONNELLES : elles dépendent de la lune et peuvent bouger
+ * d'un jour. À vérifier à l'annonce du ministère des Habous.
+ */
+const RELIGIOUS_HOLIDAYS: string[] = [
+  '2027-03-10', // Aïd al-Fitr
+  '2027-03-11', // Aïd al-Fitr (2e jour)
+  '2027-05-17', // Aïd al-Adha
+  '2027-05-18', // Aïd al-Adha (2e jour)
+  '2027-06-06', // 1er Moharram
+  '2027-08-15', // Aïd al-Mawlid
+  '2027-08-16', // Aïd al-Mawlid (2e jour)
 ];
 
 // URLs des 2 endpoints ERP
@@ -90,33 +106,26 @@ export interface ApiResponse {
 // Alias pour clarté dans les composants
 export type ApiAvailability = ApiResponse;
 
-// Cache en mémoire pour éviter trop d'appels API (30 secondes)
-const cache: Record<string, { data: ApiResponse; fetchedAt: number }> = {};
-const CACHE_TTL_MS = 30_000;
+// Temps d'attente maximum de l'ERP avant d'afficher le message WhatsApp
+const API_TIMEOUT_MS = 8_000;
 
 /**
  * Récupère les disponibilités depuis l'API ERP pour un club donné.
- * Utilise un cache de 30 secondes pour absorber les pics de trafic.
+ * AUCUN cache : l'ERP est interrogé à chaque ouverture de la page.
+ * (Un cache ici figeait les pages et affichait des créneaux déjà pris.)
  */
 export async function fetchAvailability(clubSlug: string): Promise<ApiResponse | null> {
   const url = API_URLS[clubSlug];
   if (!url) return null;
 
-  const now = Date.now();
-  const cached = cache[clubSlug];
-  if (cached && now - cached.fetchedAt < CACHE_TTL_MS) {
-    return cached.data;
-  }
-
   try {
     const res = await fetch(url, {
       headers: { Accept: 'application/json' },
-      next: { revalidate: 30 },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
     if (!res.ok) return null;
-    const data: ApiResponse = await res.json();
-    cache[clubSlug] = { data, fetchedAt: now };
-    return data;
+    return (await res.json()) as ApiResponse;
   } catch {
     return null;
   }
@@ -134,7 +143,8 @@ export function toIsoDate(date: Date): string {
 }
 
 export function isHoliday(date: Date): boolean {
-  return MOROCCAN_HOLIDAYS.includes(toIsoDate(date));
+  const iso = toIsoDate(date);
+  return FIXED_HOLIDAYS.includes(iso.slice(5)) || RELIGIOUS_HOLIDAYS.includes(iso);
 }
 
 export function isWeekend(date: Date): boolean {

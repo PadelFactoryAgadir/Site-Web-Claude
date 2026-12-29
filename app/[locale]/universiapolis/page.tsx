@@ -6,6 +6,9 @@ import ReservationFlow from '@/components/reservation/ReservationFlow';
 import { fetchAvailability } from '@/lib/availability';
 import MapEmbed from '@/components/MapEmbed';
 
+// Page recalculée à chaque visite : les créneaux viennent en direct de l'ERP.
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({
   params,
 }: {
