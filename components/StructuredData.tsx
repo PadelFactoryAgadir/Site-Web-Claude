@@ -44,7 +44,7 @@ export default function StructuredData({ locale }: { locale: string }) {
     '@id': `${SITE.url}/${locale}/${AGADIR.slug}`,
     name: AGADIR.name,
     url: `${SITE.url}/${locale}/${AGADIR.slug}`,
-    image: `${SITE.url}/photos/agadir-hero.jpg`,
+    image: `${SITE.url}/photos/agadir-hero.jpeg`,
     telephone: AGADIR.phone,
     priceRange: `${AGADIR.pricing.offPeakPerPerson}–${AGADIR.pricing.peakPerPerson} ${AGADIR.pricing.currency}`,
     address: {

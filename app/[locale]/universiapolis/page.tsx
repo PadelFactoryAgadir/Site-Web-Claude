@@ -5,6 +5,7 @@ import { UNIVERSIAPOLIS } from '@/lib/business-info';
 import ReservationFlow from '@/components/reservation/ReservationFlow';
 import { fetchAvailability } from '@/lib/availability';
 import MapEmbed from '@/components/MapEmbed';
+import { findGallery } from '@/lib/photos';
 
 // Page recalculée à chaque visite : les créneaux viennent en direct de l'ERP.
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,7 @@ export default async function UniversiapolisPage({
   setRequestLocale(locale);
   const isFr = locale === 'fr';
   const apiData = await fetchAvailability('universiapolis');
+  const gallery = findGallery('photos/universiapolis', 15);
 
   return (
     <div>
@@ -40,7 +42,7 @@ export default async function UniversiapolisPage({
       <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden bg-black border-b border-white/10">
         <div className="absolute inset-0">
           <Image
-            src="/photos/universiapolis-hero.jpeg"
+            src="/photos/universiapolis-hero.jpg"
             alt="Padel Factory Universiapolis"
             fill
             className="object-cover object-center"
@@ -98,26 +100,32 @@ export default async function UniversiapolisPage({
         </div>
       </section>
 
-      {/* Galerie */}
-      <section className="py-16 sm:py-20 border-b border-white/10">
-        <div className="container-padel">
-          <h2 className="heading-section text-center mb-12">
-            {isFr ? 'Le club en images' : 'The club in pictures'}
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-white/10">
-                <Image
-                  src={`/photos/universiapolis-${i + 1}.jpeg`}
-                  alt={`Padel Factory Universiapolis - Photo ${i + 1}`}
-                  fill
-                  className="object-cover hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-            ))}
+      {/* Galerie : affiche seulement les photos présentes dans public/photos */}
+      {gallery.length > 0 && (
+        <section className="py-16 sm:py-20 border-b border-white/10">
+          <div className="container-padel">
+            <h2 className="heading-section text-center mb-12">
+              {isFr ? 'Le club en images' : 'The club in pictures'}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {gallery.map((src, i) => (
+                <div
+                  key={src}
+                  className="relative aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-white/10"
+                >
+                  <Image
+                    src={src}
+                    alt={`Padel Factory Universiapolis - Photo ${i + 1}`}
+                    fill
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                    className="object-cover hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* RÉSERVATION */}
       <section id="reservation" className="py-16 sm:py-24 scroll-mt-24">

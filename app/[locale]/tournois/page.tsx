@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { setRequestLocale } from 'next-intl/server';
+import { findPhoto } from '@/lib/photos';
 import { Link } from '@/i18n/routing';
 import { AGADIR, SOCIAL } from '@/lib/business-info';
 
@@ -22,22 +23,26 @@ const tournamentCategories = [
   { code: 'INTERCLUBS', color: 'blue' as const, descFr: 'Compétitions entre clubs marocains', descEn: 'Competitions between Moroccan clubs' },
 ];
 
-// Affiches tournois avec noms de fichiers
+// Affiches à déposer dans public/tournois/ (sans affiche, le tournoi n'est pas affiché)
 const TOURNOIS = [
-  { file: 'tournoi-p500-hommes.jpeg', nameFr: 'P500 Hommes', nameEn: 'P500 Men' },
-  { file: 'tournoi-p1000-hommes.jpeg', nameFr: 'P1000 Hommes', nameEn: 'P1000 Men' },
-  { file: 'tournoi-p2000.jpeg', nameFr: 'P2000H', nameEn: 'P2000H' },
-  { file: 'tournoi-p1000-femmes.jpeg', nameFr: 'P1000 Femmes', nameEn: 'P1000 Women' },
-  { file: 'tournoi-volkswagen.jpeg', nameFr: 'Open Volkswagen', nameEn: 'Volkswagen Open' },
-  { file: 'tournoi-interclubs.jpeg', nameFr: 'Interclubs Casablanca', nameEn: 'Interclubs Casablanca' },
-  { file: 'tournoi-ramadan.jpeg', nameFr: 'Ramadan Cup', nameEn: 'Ramadan Cup' },
-  { file: 'tournoi-upl.jpeg', nameFr: 'UPL Tournament', nameEn: 'UPL Tournament' },
+  { file: 'tournoi-p500-hommes', nameFr: 'P500 Hommes', nameEn: 'P500 Men' },
+  { file: 'tournoi-p1000-hommes', nameFr: 'P1000 Hommes', nameEn: 'P1000 Men' },
+  { file: 'tournoi-p2000', nameFr: 'P2000H', nameEn: 'P2000H' },
+  { file: 'tournoi-p1000-femmes', nameFr: 'P1000 Femmes', nameEn: 'P1000 Women' },
+  { file: 'tournoi-volkswagen', nameFr: 'Open Volkswagen', nameEn: 'Volkswagen Open' },
+  { file: 'tournoi-interclubs', nameFr: 'Interclubs Casablanca', nameEn: 'Interclubs Casablanca' },
+  { file: 'tournoi-ramadan', nameFr: 'Ramadan Cup', nameEn: 'Ramadan Cup' },
+  { file: 'tournoi-upl', nameFr: 'UPL Tournament', nameEn: 'UPL Tournament' },
 ];
 
 export default async function EventsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const isFr = locale === 'fr';
+  const posters = TOURNOIS.flatMap((t) => {
+    const src = findPhoto(`tournois/${t.file}`);
+    return src ? [{ ...t, src }] : [];
+  });
 
   return (
     <article>
@@ -114,37 +119,39 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
       </section>
 
       {/* Galerie tournois */}
-      <section className="py-20 border-b border-white/10 bg-gradient-dark">
-        <div className="container-padel">
-          <div className="text-center mb-12 max-w-3xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-[0.4em] text-brand-blue mb-3">
-              {isFr ? 'Souvenirs' : 'Memories'}
-            </p>
-            <h2 className="heading-section">
-              {isFr ? 'Nos tournois passés' : 'Past tournaments'}
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {TOURNOIS.map((t) => (
-              <div key={t.file} className="card overflow-hidden group cursor-pointer hover:scale-[1.02] transition">
-                <div className="relative aspect-[3/4] bg-zinc-900">
-                  <Image
-                    src={`/tournois/${t.file}`}
-                    alt={isFr ? t.nameFr : t.nameEn}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+      {posters.length > 0 && (
+        <section className="py-20 border-b border-white/10 bg-gradient-dark">
+          <div className="container-padel">
+            <div className="text-center mb-12 max-w-3xl mx-auto">
+              <p className="text-xs font-bold uppercase tracking-[0.4em] text-brand-blue mb-3">
+                {isFr ? 'Souvenirs' : 'Memories'}
+              </p>
+              <h2 className="heading-section">
+                {isFr ? 'Nos tournois passés' : 'Past tournaments'}
+              </h2>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {posters.map((t) => (
+                <div key={t.file} className="card overflow-hidden group cursor-pointer hover:scale-[1.02] transition">
+                  <div className="relative aspect-[3/4] bg-zinc-900">
+                    <Image
+                      src={t.src}
+                      alt={isFr ? t.nameFr : t.nameEn}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-white/70">
+                      {isFr ? t.nameFr : t.nameEn}
+                    </p>
+                  </div>
                 </div>
-                <div className="p-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-white/70">
-                    {isFr ? t.nameFr : t.nameEn}
-                  </p>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* CTA */}
       <section className="py-20">

@@ -13,35 +13,13 @@ export async function generateMetadata({
   return {
     title: isFr ? 'Coaching & Padel Factory School' : 'Coaching & Padel Factory School',
     description: isFr
-      ? 'Cours privés, école enfants dès 4 ans, préparation compétition, événements sur mesure. Découvrez nos coachs Hicham, Imad et Mehdi à Padel Factory Agadir.'
-      : 'Private lessons, kids school from age 4, competition prep, custom events. Meet our coaches Hicham, Imad and Mehdi at Padel Factory Agadir.',
+      ? 'Cours privés, école enfants dès 4 ans, préparation compétition, événements sur mesure. Découvrez nos coachs Imad et Mehdi à Padel Factory Agadir.'
+      : 'Private lessons, kids school from age 4, competition prep, custom events. Meet our coaches Imad and Mehdi at Padel Factory Agadir.',
   };
 }
 
-// Données réelles des 3 coachs Padel Factory
+// Données réelles des 2 coachs Padel Factory
 const COACHES = [
-  {
-    name: 'Hicham Majdoubi',
-    photo: '/coaches/hicham.jpeg',
-    title: { fr: 'Federal Coach', en: 'Federal Coach' },
-    rank: { fr: 'Former Top 40', en: 'Former Top 40' },
-    bio: {
-      fr: [
-        'Coach National de Padel au Maroc & en France',
-        'Sélectionné pour l\'Équipe Nationale de Padel',
-        '+10 ans d\'expérience en coaching Padel',
-      ],
-      en: [
-        'National Padel Coach in Morocco & France',
-        'Selected for the National Padel Team',
-        '+10 years of experience in Padel coaching',
-      ],
-    },
-    price: 500,
-    duration: { fr: '1 heure (individuel)', en: '1-hour session (individual)' },
-    phone: '+212 6 61 08 96 85',
-    whatsapp: 'https://wa.me/212661089685',
-  },
   {
     name: 'Imad Majdoubi',
     photo: '/coaches/imad.jpeg',
@@ -213,12 +191,12 @@ export default async function CoachingPage({
             </h2>
             <p className="mt-6 text-white/60 max-w-2xl mx-auto leading-relaxed">
               {isFr
-                ? '3 coachs certifiés, joueurs de haut niveau, à votre service pour faire progresser votre jeu.'
-                : '3 certified coaches, high-level players, at your service to improve your game.'}
+                ? '2 coachs certifiés, joueurs de haut niveau, à votre service pour faire progresser votre jeu.'
+                : '2 certified coaches, high-level players, at your service to improve your game.'}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
             {COACHES.map((coach, idx) => (
               <CoachCard
                 key={coach.name}

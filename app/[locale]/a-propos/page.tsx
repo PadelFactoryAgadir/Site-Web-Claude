@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { setRequestLocale } from 'next-intl/server';
+import { findPhoto } from '@/lib/photos';
 import { Link } from '@/i18n/routing';
 import { SITE } from '@/lib/business-info';
 
@@ -17,15 +18,20 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 // Fondateurs — photos individuelles dans public/about/
 const FOUNDERS = [
-  { file: 'fondateur-1.jpeg', nameFr: 'Fondateur', nameEn: 'Founder' },
-  { file: 'fondateur-2.jpeg', nameFr: 'Fondateur', nameEn: 'Founder' },
-  { file: 'fondateur-3.jpeg', nameFr: 'Fondateur', nameEn: 'Founder' },
+  { file: 'fondateur-1', nameFr: 'Fondateur', nameEn: 'Founder' },
+  { file: 'fondateur-2', nameFr: 'Fondateur', nameEn: 'Founder' },
+  { file: 'fondateur-3', nameFr: 'Fondateur', nameEn: 'Founder' },
 ];
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const isFr = locale === 'fr';
+  const teamPhoto = findPhoto('about/equipe-fondatrice');
+  const founders = FOUNDERS.flatMap((f) => {
+    const src = findPhoto(`about/${f.file}`);
+    return src ? [{ ...f, src }] : [];
+  });
 
   return (
     <article>
@@ -50,42 +56,48 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </div>
       </section>
 
-      {/* Photo équipe fondatrice */}
-      <section className="py-16 border-b border-white/10">
-        <div className="container-padel max-w-5xl">
-          <div className="relative aspect-[16/7] rounded-2xl overflow-hidden bg-zinc-900">
-            <Image
-              src="/about/equipe-fondatrice.jpeg"
-              alt={isFr ? "L'équipe fondatrice de Padel Factory" : 'Padel Factory founding team'}
-              fill
-              className="object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            <div className="absolute bottom-6 left-6">
-              <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-lime mb-1">
-                {isFr ? 'Notre équipe fondatrice' : 'Our founding team'}
-              </p>
-              <h2 className="text-2xl font-black uppercase tracking-tight text-white">
-                Padel Factory
-              </h2>
-            </div>
-          </div>
-
-          {/* Photos individuelles des fondateurs */}
-          <div className="grid grid-cols-3 gap-4 mt-4">
-            {FOUNDERS.map((f, i) => (
-              <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-zinc-900">
+      {/* Photos de l'équipe : affichées seulement si présentes dans public/about */}
+      {(teamPhoto || founders.length > 0) && (
+        <section className="py-16 border-b border-white/10">
+          <div className="container-padel max-w-5xl space-y-4">
+            {teamPhoto && (
+              <div className="relative aspect-[16/7] rounded-2xl overflow-hidden bg-zinc-900">
                 <Image
-                  src={`/about/${f.file}`}
-                  alt={isFr ? f.nameFr : f.nameEn}
+                  src={teamPhoto}
+                  alt={isFr ? "L'équipe fondatrice de Padel Factory" : 'Padel Factory founding team'}
                   fill
-                  className="object-cover object-top hover:scale-105 transition-transform duration-500"
+                  className="object-cover object-center"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <div className="absolute bottom-6 left-6">
+                  <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-lime mb-1">
+                    {isFr ? 'Notre équipe fondatrice' : 'Our founding team'}
+                  </p>
+                  <h2 className="text-2xl font-black uppercase tracking-tight text-white">
+                    Padel Factory
+                  </h2>
+                </div>
               </div>
-            ))}
+            )}
+
+            {/* Photos individuelles des fondateurs */}
+            {founders.length > 0 && (
+              <div className="grid grid-cols-3 gap-4">
+                {founders.map((f) => (
+                  <div key={f.src} className="relative aspect-square rounded-xl overflow-hidden bg-zinc-900">
+                    <Image
+                      src={f.src}
+                      alt={isFr ? f.nameFr : f.nameEn}
+                      fill
+                      className="object-cover object-top hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Notre histoire */}
       <section className="py-20 border-b border-white/10">
